@@ -1,0 +1,46 @@
+name: Package
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25"
+          cache: false
+      - name: Test and package
+        shell: bash
+        run: bash package.sh
+      - name: Verify standalone CLI offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary=$(find target/dist -maxdepth 1 -type f ! -name '*.zip' ! -name '*.gz' -print -quit)
+          "$binary" export . --offline -o target/check > target/online.txt
+          "$binary" list . --offline --local-repo target/check/repository > target/offline.txt
+          diff -u target/online.txt target/offline.txt
+          test -s target/offline.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maven-dep-${{ matrix.os }}
+          path: |
+            target/dist/maven-dep-*
+          compression-level: 0
+          if-no-files-found: error
