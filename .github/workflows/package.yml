@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           binary=$(find target/dist -maxdepth 1 -type f ! -name '*.zip' ! -name '*.gz' -print -quit)
-          "$binary" export . --offline -o target/check > target/online.txt
+          "$binary" export . --local-repo target/fresh-cache -o target/check > target/online.txt
           "$binary" list . --offline --local-repo target/check/repository > target/offline.txt
           diff -u target/online.txt target/offline.txt
           test -s target/offline.txt
