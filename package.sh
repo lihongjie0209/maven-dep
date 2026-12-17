@@ -8,7 +8,7 @@ case "$(uname -s)" in
   *) exit 1 ;;
 esac
 mvn -B "$@" clean package
-args=()
+args=(--name maven-dep)
 if [[ $platform == windows ]]; then
   args+=(--win-console)
   if [[ -f "$JAVA_HOME/bin/jvmcicompiler.dll" ]]; then
@@ -18,7 +18,7 @@ if [[ $platform == windows ]]; then
 fi
 # jdeps plus runtime providers used by TLS, non-UTF8 POMs and ZIP files.
 modules=java.base,java.compiler,java.naming,java.net.http,java.security.jgss,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.zipfs,jdk.charsets,java.management
-jpackage --add-modules "$modules" --type app-image --name maven-dep --input target/app \
+jpackage --add-modules "$modules" --type app-image --input target/app \
   --main-jar maven-dep-0.1.0.jar --dest target/dist "${args[@]}"
 cd target/dist
 name=maven-dep-0.1.0-$platform-$(uname -m)
